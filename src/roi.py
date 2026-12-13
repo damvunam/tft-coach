@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 DEFAULT_CONFIG = os.environ.get(
@@ -83,8 +84,52 @@ def check_aspect(width: int, height: int) -> None:
         raise ValueError(f"Frame {width}x{height} (tỷ lệ {ratio:.3f}) không phải 16:9")
 
 
+def _is_bar(line, max_level: int = 45, uniform_frac: float = 0.85, tol: int = 8) -> bool:
+    """Một hàng/cột là viền nếu tối và gần như đồng màu (cho phép logo nhỏ của kênh)."""
+    med = np.median(line)
+    return med <= max_level and np.mean(np.abs(line - med) <= tol) >= uniform_frac
+
+
+def detect_game_area(frame) -> tuple[int, int, int, int]:
+    """Tìm vùng game 16:9 trong frame có viền (letterbox/pillarbox). Trả về (x, y, w, h) pixel.
+
+    Cắt dần các hàng/cột viền từ 4 phía, sau đó chỉnh lại cho đúng 16:9 (căn giữa).
+    """
+    g = frame if frame.ndim == 2 else frame.mean(axis=2)
+    g = g.astype(np.int16)
+    H, W = g.shape
+    top, bot, left, right = 0, H, 0, W
+    while top < bot - 1 and _is_bar(g[top]):
+        top += 1
+    while bot - 1 > top and _is_bar(g[bot - 1]):
+        bot -= 1
+    while left < right - 1 and _is_bar(g[top:bot, left]):
+        left += 1
+    while right - 1 > left and _is_bar(g[top:bot, right - 1]):
+        right -= 1
+    w, h = right - left, bot - top
+    # Ép về 16:9 theo cạnh đáng tin hơn (viền có thể "ăn" vào cảnh game tối)
+    if w / h > 16 / 9:
+        nw = round(h * 16 / 9)
+        left += (w - nw) // 2
+        w = nw
+    else:
+        nh = round(w * 9 / 16)
+        top += (h - nh) // 2
+        h = nh
+    if w < W * 0.5 or h < H * 0.5:
+        raise ValueError(f"Vùng game phát hiện quá nhỏ ({w}x{h}) — kiểm tra lại frame")
+    return left, top, w, h
+
+
+def game_view(frame):
+    """Trả về ảnh chỉ gồm vùng game 16:9 (view numpy, không copy)."""
+    x, y, w, h = detect_game_area(frame)
+    return frame[y:y + h, x:x + w]
+
+
 def crop(frame, box: Box):
-    """Cắt vùng `box` từ ảnh numpy (H, W, C)."""
+    """Cắt vùng `box` từ ảnh vùng game numpy (H, W, C) — gọi game_view() trước nếu có viền."""
     h, w = frame.shape[:2]
     x, y, bw, bh = box.to_pixels(w, h)
     return frame[y:y + bh, x:x + bw]
