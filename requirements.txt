@@ -1,6 +1,7 @@
 numpy
 pyyaml
 opencv-python-headless
+yt-dlp
 # Task 2+
 # pandas
 # pyarrow
