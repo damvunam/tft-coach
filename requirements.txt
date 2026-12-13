@@ -1,0 +1,8 @@
+numpy
+pyyaml
+opencv-python-headless
+# Task 2+
+# pandas
+# pyarrow
+# lightgbm
+# easyocr / paddleocr / pytesseract (chọn 1)

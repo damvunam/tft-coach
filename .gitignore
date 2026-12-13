@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+out/
+
+# Dữ liệu thô & trọng số model không đưa lên Git
+data/*
+!data/golden_frames/
+data/golden_frames/*
+!data/golden_frames/.gitkeep
+models/*
+!models/.gitkeep
+*.parquet
+*.mp4
+*.mkv
+*.webm
