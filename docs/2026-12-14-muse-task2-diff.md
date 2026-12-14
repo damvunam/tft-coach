@@ -12,8 +12,10 @@
 - Bản Claude gốc Muse clone về: `main` commit `ffd5f54`, 7 commit, 11 file.
 - Mục tiêu đang làm: **hoàn thành Task 2** (trích `stage/gold/level/hp/shop_units`,
   nghiệm thu >= 95% trên golden frames 20-30 ảnh).
-- **Chưa xong Task 2.** Còn chờ: (1) baseline eval bản Claude trên CLI của Nam,
-  (2) mở rộng golden set, (3) eval bản Muse trên golden set đó.
+- **Chưa xong Task 2.** Bản Muse đã lên `main` ở commit `640245e` và eval
+  100% trên 3 frame hiện có, nhưng còn chờ mở rộng golden set 20-30 frame
+  rồi eval lại mới đóng được. Baseline eval bản Claude không được ghi lại
+  (Nam áp gói luôn, không paste output baseline).
 
 ## Bản Claude đã có gì (đọc tĩnh toàn bộ, 14/12/2026)
 
@@ -93,11 +95,21 @@
 - Chạy trên CLI của Nam: `python tests/test_task2_logic.py`
   hoặc `python -m pytest tests/ -q` nếu có pytest.
 
-### Kiểm chứng phía Muse
+### Kiểm chứng
 
-- Chỉ kiểm tra cú pháp: `python3 -m py_compile src/extract_state.py src/eval_golden.py` đạt.
-- Muse **chưa chạy** extractor/eval/test vì máy Muse không có
-  tesseract/cv2/golden frames; theo quy ước, phần này chạy trên CLI của Nam.
+- Phía Muse: `python3 -m py_compile src/extract_state.py src/eval_golden.py` đạt.
+  Muse không chạy extractor/eval/test vì máy Muse không có
+  tesseract/cv2/golden frames; phần này chạy trên CLI của Nam.
+- Trên CLI của Nam, 14/12/2026 sau khi áp gói và commit/push thẳng `main`
+  thành commit `640245e` (6 file, +426/-26, từ `ffd5f54`):
+  - `python tests/test_task2_logic.py` -> `test_task2_logic: 4/4 PASS`
+  - `python src/eval_golden.py` -> `acc 100.0% (19/19 ô có nhãn) |
+    stage 3/3, gold 3/3, level 3/3, hp 1/1, shop 9/9 |
+    3 ảnh, thiếu 0 ảnh, loại 8 ô UNKNOWN, 1.12s/ảnh`
+- Số 100% này chỉ trên 19 ô có nhãn của 3 frame cùng 1 video,
+  **chưa phải nghiệm thu Task 2** theo tiêu chí 20-30 frame ở cuối file.
+  Tốc độ 1,12 s/ảnh cũng còn xa mục tiêu suy luận local < 100 ms của overlay;
+  đó là việc tối ưu sau, chưa xử lý trong diff này.
 - 10 ảnh Set 19 lấy ngày 13/12 từ video giới thiệu của Riot không dùng làm
   golden được: không có HUD shop/stage/gold chuẩn (ảnh title/combat/carousel).
 
