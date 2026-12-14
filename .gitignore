@@ -8,6 +8,7 @@ data/*
 !data/golden_frames/
 data/golden_frames/*
 !data/golden_frames/.gitkeep
+!data/golden_frames/labels.csv
 models/*
 !models/.gitkeep
 *.parquet

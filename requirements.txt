@@ -2,8 +2,10 @@ numpy
 pyyaml
 opencv-python-headless
 yt-dlp
-# Task 2+
-# pandas
-# pyarrow
+# Task 2: cần thêm tesseract hệ thống: sudo apt install tesseract-ocr tesseract-ocr-vie
+pytesseract
+pandas
+pyarrow
+# Task 4+
 # lightgbm
 # easyocr / paddleocr / pytesseract (chọn 1)
