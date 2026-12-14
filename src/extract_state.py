@@ -80,27 +80,38 @@ def _ocr_mask(mask: np.ndarray, cfg: str, lang: str = "eng", scale: int = 4) -> 
 
 def read_int(region: np.ndarray, last_cluster: bool = False, max_len: int = 3,
              min_value: int | None = None, max_value: int | None = None) -> int | None:
-    """Đọc 1 số nguyên từ vùng crop (vàng, level)."""
-    mask = white_mask(region)
-    comps = _components(mask)
-    if last_cluster:
-        comps = _last_cluster(comps)
-    if not comps:
+    """Đọc 1 số nguyên từ vùng crop (vàng, level).
+
+    Thử nhiều ngưỡng mask/scale/psm rồi lấy giá trị xuất hiện nhiều nhất:
+    1 lần OCR duy nhất hay nhầm 5->3, 0->9 trên số vàng/level nhỏ.
+    """
+    votes: dict[int, int] = {}
+    for vmin in (140, 165, 190):
+        mask = white_mask(region, vmin=vmin)
+        comps = _components(mask)
+        if last_cluster:
+            comps = _last_cluster(comps)
+        if not comps:
+            continue
+        x0 = min(c[0] for c in comps); x1 = max(c[0] + c[2] for c in comps)
+        y0 = min(c[1] for c in comps); y1 = max(c[1] + c[3] for c in comps)
+        pad = 2
+        sub = mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
+        cfgs = [DIGIT_CFG_1, DIGITS_CFG] if len(comps) == 1 else [DIGITS_CFG, "--psm 13 -c tessedit_char_whitelist=0123456789"]
+        for cfg in cfgs:
+            for scale in (4, 6):
+                txt = re.sub(r"\D", "", _ocr_mask(sub, cfg, scale=scale))
+                if not txt or len(txt) > max_len:
+                    continue
+                value = int(txt)
+                if min_value is not None and value < min_value:
+                    continue
+                if max_value is not None and value > max_value:
+                    continue
+                votes[value] = votes.get(value, 0) + 1
+    if not votes:
         return None
-    x0 = min(c[0] for c in comps); x1 = max(c[0] + c[2] for c in comps)
-    y0 = min(c[1] for c in comps); y1 = max(c[1] + c[3] for c in comps)
-    pad = 2
-    sub = mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
-    cfg = DIGIT_CFG_1 if len(comps) == 1 else DIGITS_CFG  # 1 ký tự: psm 8 ổn định hơn psm 7
-    txt = re.sub(r"\D", "", _ocr_mask(sub, cfg))
-    if not txt or len(txt) > max_len:
-        return None
-    value = int(txt)
-    if min_value is not None and value < min_value:
-        return None
-    if max_value is not None and value > max_value:
-        return None
-    return value
+    return max(votes.items(), key=lambda kv: kv[1])[0]
 
 
 def read_stage(region: np.ndarray) -> str | None:
@@ -134,25 +145,48 @@ def read_name_text(region: np.ndarray) -> str:
 
 
 def read_hp(strip: np.ndarray) -> int | None:
-    """HP của mình = số CHỮ TO nhất trong dải bảng xếp hạng (hàng của mình được phóng to).
+    """HP của mình = cụm 1-3 chữ số CAO ở mép trái dải scoreboard.
 
-    Trả None nếu không có (vd. panel thông tin tướng đang che bảng xếp hạng).
+    Hàng của mình phóng to: số HP cao ~24px ở x trái nhất của dải, số HP
+    người khác chỉ cao ~13px và lệch phải. Avatar tròn sáng ở mép phải
+    cao 50-70px nên phải lọc bỏ component quá cao/quá rộng trước,
+    nếu không heuristic "chữ to nhất" sẽ vớ phải avatar.
+    Trả None nếu không có cụm nào đạt chuẩn (panel tướng che scoreboard,
+    màn hình chuyển cảnh không HUD).
     """
     mask = white_mask(strip, vmin=180, smax=60)
     n, _, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
-    comps = [tuple(int(v) for v in stats[i, :4]) for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 12]
-    if len(comps) < 8:  # bảng xếp hạng thật có rất nhiều ký tự (tên + máu của 8 người)
+    comps = [tuple(int(v) for v in stats[i, :4]) for i in range(1, n)
+             if stats[i, cv2.CC_STAT_AREA] >= 12
+             and 16 <= stats[i, cv2.CC_STAT_HEIGHT] <= 36
+             and stats[i, cv2.CC_STAT_WIDTH] <= 30]
+    if not comps:
         return None
-    heights = np.array([c[3] for c in comps])
-    big_h = heights.max()
-    if big_h < 1.4 * np.median(heights):
+    # cụm theo hàng: các chữ số cùng hàng có y gần nhau
+    comps.sort(key=lambda c: (c[1], c[0]))
+    rows: list[list[tuple]] = []
+    for c in comps:
+        for row in rows:
+            if abs(c[1] - row[0][1]) < 0.5 * max(c[3], row[0][3]):
+                row.append(c)
+                break
+        else:
+            rows.append([c])
+    best = None
+    for row in rows:
+        row = sorted(row)
+        # chỉ giữ chữ số ở nửa trái dải (số HP của mình), bỏ avatar/tên bên phải
+        row = [c for c in row if c[0] < 0.55 * strip.shape[1]]
+        if not 1 <= len(row) <= 3:
+            continue
+        height = max(c[3] for c in row)
+        if height < 19:  # số HP người khác ~13px, số của mình ~24px
+            continue
+        if best is None or height > best[0]:
+            best = (height, row)
+    if best is None:
         return None
-    big = sorted(c for c in comps if c[3] >= 0.8 * big_h)
-    # chỉ giữ các chữ số cùng hàng với chữ to nhất
-    ref_y = max(big, key=lambda c: c[3])[1]
-    row = [c for c in big if abs(c[1] - ref_y) < 0.5 * big_h]
-    if not 1 <= len(row) <= 3:
-        return None
+    row = best[1]
     x0 = min(c[0] for c in row); x1 = max(c[0] + c[2] for c in row)
     y0 = min(c[1] for c in row); y1 = max(c[1] + c[3] for c in row)
     txt = re.sub(r"\D", "", _ocr_mask(mask[max(0, y0 - 2):y1 + 2, max(0, x0 - 2):x1 + 2], DIGITS_CFG))
@@ -201,8 +235,10 @@ class Extractor:
         for i in range(1, 6):
             cost = read_cost(crop(game, R[f"shop_slot_{i}_cost"]))
             shop_costs.append(cost)
-            # Ô trống/không phải pha mua: không có giá hợp lệ -> bỏ qua, khỏi tốn OCR tên
-            name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"])), cost) if cost else None
+            # Luôn OCR tên: số giá tô màu theo bậc (xám/xanh/tím/vàng) nên
+            # white_mask hay đọc hụt giá, lấy giá làm cổng sẽ mất cả tên đúng.
+            # Ô trống: OCR ra rác, match_name cutoff sẽ trả None.
+            name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"])), cost)
             shop.append(name)
         return {
             "resolution": f"{gw}x{gh}",

@@ -2,6 +2,23 @@ frame,stage,gold,level,hp,shop_1,shop_2,shop_3,shop_4,shop_5
 vi_ranklux_01m00s.png,2-7,51,5,78,Qiyana,Camille,Gnar,Olaf,Sett
 vi_ranklux_02m00s.png,3-1,54,5,78,EMPTY,Kayn,EMPTY,EMPTY,Briar
 vi_ranklux_03m00s.png,3-2,46,6,78,Illaoi,Karthus,Malzahar,Lillia,Jax
+vi_ranklux_05m00s.png,3-3,41,6,78,EMPTY,Renata Glasc,Nasus,EMPTY,Ezreal
+vi_ranklux_07m00s.png,3-6,49,6,78,Senna,Annie,Leona,Kayn,Lucian
+vi_ranklux_09m00s.png,4-1,65,6,78,Ezreal,Yunara,Renata Glasc,Lillia,Ziggs
+vi_ranklux_11m00s.png,4-2,41,6,78,Viego,Leona,Kayn,Gragas,Bard
+vi_ranklux_13m00s.png,4-5,50,6,78,Olaf,Kai'Sa,Elise,Braum,Kennen
+vi_ranklux_15m00s.png,4-7,47,7,78,Gragas,Jax,Varus,Renata Glasc,EMPTY
+vi_ranklux_17m00s.png,5-2,25,8,78,Qiyana,Jhin,Garen,Braum,Vladimir
+vi_ranklux_19m00s.png,5-3,36,8,78,Syndra,Lucian,Xayah,Ahri,Qiyana
+vi_ranklux_21m00s.png,5-6,4,9,78,Ahri,Yuumi,Xayah,Ezreal,Nasus
+vi_ranklux_23m00s.png,6-1,6,9,78,Briar,Renekton,Swain,Vladimir,EMPTY
+vi_ranklux_25m00s.png,6-3,4,9,64,Camille,Aurora,Nidalee,Zeri,Ziggs
+vi_rankmiss_00m30s.png,4-1,12,8,82,Camille,EMPTY,Olaf,Gragas,Braum
 vi_rankmiss_01m00s.png,2-2,16,4,100,Zoe,Neeko,Olaf,Varus,Lucian
+vi_rankmiss_01m30s.png,3-1,9,7,100,Malzahar,Kennen,Lillia,EMPTY,Zoe
 vi_rankmiss_02m00s.png,3-7,50,7,HIDDEN,EMPTY,EMPTY,EMPTY,EMPTY,EMPTY
+vi_rankmiss_02m30s.png,4-2,19,8,82,Gnar,Renekton,Xayah,Lux,Braum
 vi_rankmiss_03m00s.png,5-2,25,9,49,Bard,Aurora,EMPTY,Qiyana,EMPTY
+vi_rankmiss_03m30s.png,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN
+vi_rankmiss_04m00s.png,6-5,0,10,11,K'Sante,Ezreal,Rell,Zeri,Zeri
+vi_rankmiss_04m30s.png,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN,HIDDEN

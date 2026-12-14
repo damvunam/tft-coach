@@ -280,3 +280,21 @@ kèm bản `.md` cập nhật để Nam commit thẳng `main` và chạy eval.
   không che stage/gold/level/shop name; facecam `vi_ranklux` che giá ô shop 5.
 - Bulk tiếp theo: thêm 11 frame `vi_ranklux` mỗi 2 phút và 6 frame
   `vi_rankmiss`, tổng golden 23 frame từ 2 nguồn xếp hạng, rồi gắn nhãn và eval.
+
+### Eval pilot 6 frame và sửa extractor (14/12/2026)
+
+- Nam áp ROI v4, eval pilot trên CLI: `acc 72.2% (39/54) | stage 6/6,
+  gold 4/6, level 3/6, hp 1/6, shop 25/30, 1.14s/ảnh`, commit `main` `2ff4410`,
+  cắt thêm 17 frame và push `golden-data` thành `889bca5` (23 frame).
+- Chẩn đoán 15 ô sai: HP trả None ở cả 5 frame có HP vì heuristic cũ vớ
+  component avatar tròn sáng cao 50-70px ở mép phải dải scoreboard;
+  shop mất Gnar/Olaf/Zoe/Varus/Bard vì số giá tô màu theo bậc bị white_mask
+  đọc hụt rồi cổng `if cost` bỏ luôn OCR tên; gold/level nhầm 51->31,
+  50->59, level 5->3/None vì chỉ OCR một lần.
+- Sửa `src/extract_state.py`: `read_hp` lọc component cao 16-36px rộng <=30px,
+  cụm theo hàng, chỉ nhận cụm 1-3 chữ số cao >=19px ở nửa trái dải;
+  shop luôn OCR tên, giá chỉ hỗ trợ match; `read_int` thử 3 ngưỡng mask
+  x 2 psm x 2 scale và lấy giá trị được vote nhiều nhất.
+- Gắn nhãn đủ 23 frame xếp hạng Set 19 (14 `vi_ranklux` + 9 `vi_rankmiss`),
+  gồm 2 frame chuyển cảnh/kết trận không HUD ghi HIDDEN toàn bộ.
+  Chưa có số eval sau sửa, chờ Nam chạy trên CLI.
