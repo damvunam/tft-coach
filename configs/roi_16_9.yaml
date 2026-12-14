@@ -14,12 +14,12 @@ meta:
   reference_resolution: "1920x1080"
   patch_version: "unknown"            # cập nhật khi biết mùa/patch của video mẫu
   calibrated: true
-  calibration_source: "youtube frames 1024px (EN: 5-1, 2-1; VI: 5-6)"
+  calibration_source: "youtube frames 1024px (EN: 5-1, 2-1; VI: 5-6, 2-1, 3-2, 4-2)"
 
 regions:
   # --- Thông số đơn ---
   stage:          { x: 0.3969, y: 0.0056, w: 0.0276, h: 0.0241 }   # "5-1" thanh trên cùng
-  level:          { x: 0.1760, y: 0.8204, w: 0.0430, h: 0.0278 }   # "Cấp 10" phía trên nút Mua XP
+  level:          { x: 0.1760, y: 0.8140, w: 0.0430, h: 0.0350 }   # "Cấp 10" phía trên nút Mua XP
   gold:           { x: 0.5260, y: 0.8204, w: 0.0313, h: 0.0333 }   # số vàng, đủ rộng cho 3 chữ số
 
   # --- Shop: 5 thẻ tướng (pitch 0.1047, rộng 0.0990) ---
@@ -33,6 +33,8 @@ regions:
   # Các hàng scoreboard KHÔNG cách đều (hàng của mình to hơn, đẩy các hàng khác),
   # nên không cắt theo hàng cố định. Ô HP của mình là khung lớn, lệch trái hẳn so với
   # số HP của người khác -> Task 2 dò ô này trong dải dọc bên dưới.
+  # LƯU Ý: khi đang chọn 1 tướng, panel thông tin tướng (Evelynn, Lillia...) che mất bảng xếp hạng
+  # -> không đọc được hp, Task 2 phải trả null (hoặc giữ giá trị gần nhất).
   own_hp_search:  { x: 0.9219, y: 0.1574, w: 0.0469, h: 0.6389 }
 
 # Vùng con định nghĩa TƯƠNG ĐỐI theo vùng cha (tỷ lệ trong khung cha).
