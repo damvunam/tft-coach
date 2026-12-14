@@ -156,18 +156,40 @@ shop mở, shop ẩn/chọn lõi, panel tướng che scoreboard, tướng 7 vàn
 - https://www.youtube.com/watch?v=BBWIlQx5rrM
 - https://www.youtube.com/watch?v=Z4peyMq9RxQ
 
-Trước khi cắt frame, kiểm thời lượng/độ phân giải thật của từng video trên CLI:
+Nam đã kiểm trên CLI 14/12/2026, cả 3 video đều 1920x1080:
+
+| Video | Thời lượng | Nội dung |
+|---|---|---|
+| `yqoHHOcfWkY` | 1354 giây (22:34) | 7 ROCK + 2 R&B |
+| `BBWIlQx5rrM` | 1183 giây (19:43) | 4 Encore + Rakan Boyband |
+| `Z4peyMq9RxQ` | 1397 giây (23:17) | 6 Collab + Sona Producer |
+
+Cảnh báo yt-dlp thiếu JavaScript runtime không chặn việc lấy metadata;
+nếu cắt frame thiếu format 1080p thì ghi lại output thật, không tự đổi nguồn.
+
+Kế hoạch cắt 7 frame/video, tổng 21 frame mới + 3 frame cũ = 24 frame:
 
 ```bash
-yt-dlp --print "%(id)s %(duration)s %(width)sx%(height)s %(title)s" \
-  "https://www.youtube.com/watch?v=yqoHHOcfWkY" \
-  "https://www.youtube.com/watch?v=BBWIlQx5rrM" \
-  "https://www.youtube.com/watch?v=Z4peyMq9RxQ"
+cd ~/projects/tft-coach
+python src/grab_frames.py --source "https://www.youtube.com/watch?v=yqoHHOcfWkY" \
+  --times 2:00 5:00 8:00 11:00 14:00 17:00 20:00 \
+  --out data/golden_frames --prefix vi_rock
+python src/grab_frames.py --source "https://www.youtube.com/watch?v=BBWIlQx5rrM" \
+  --times 2:00 4:30 7:00 9:30 12:00 14:30 17:00 \
+  --out data/golden_frames --prefix vi_encore
+python src/grab_frames.py --source "https://www.youtube.com/watch?v=Z4peyMq9RxQ" \
+  --times 2:00 5:00 8:00 11:00 14:00 17:00 20:00 \
+  --out data/golden_frames --prefix vi_collab
+ls -lh data/golden_frames/
+zip -j ~/golden-new-21.zip data/golden_frames/vi_rock_*.png \
+  data/golden_frames/vi_encore_*.png data/golden_frames/vi_collab_*.png
+ls -lh ~/golden-new-21.zip
+unzip -l ~/golden-new-21.zip
 ```
 
-Có số thật rồi mới chốt mốc cắt frame, tránh cắt quá cuối video.
-Frame cắt xong Nam gửi lại (zip ảnh) để Muse gắn nhãn bằng mắt,
-hoặc Nam tự gắn nhãn theo ngữ nghĩa EMPTY/HIDDEN/UNKNOWN ở trên.
+Frame cắt xong Nam gửi `~/golden-new-21.zip` lên chat để Muse gắn nhãn
+bằng mắt theo ngữ nghĩa EMPTY/HIDDEN/UNKNOWN, rồi giao lại `labels.csv`
+kèm bản `.md` cập nhật để Nam commit thẳng `main` và chạy eval.
 
 ## Tiêu chí đóng Task 2 (chốt trước khi chạy)
 
@@ -177,3 +199,65 @@ hoặc Nam tự gắn nhãn theo ngữ nghĩa EMPTY/HIDDEN/UNKNOWN ở trên.
   không lấy trung bình che đi.
 - Test logic 4/4 PASS trên CLI của Nam.
 - Kết quả số trước/sau ghi vào chính file này.
+
+### Cập nhật cắt frame 14/12/2026
+
+- Nam đã cắt đủ 21/21 frame mới trên CLI, mỗi frame PNG khoảng 1,5-2,0 MB,
+  zip `~/golden-new-21.zip` nặng 38 MB, chưa gửi lên chat.
+- `ls` của Nam cho thấy `data/golden_frames/` còn có sẵn 27 frame `vi_nb6u_*`
+  (3 frame đã gắn nhãn trong `labels.csv` + 24 frame chưa gắn nhãn, nhiều cặp
+  cách nhau 15 giây). Tổng thư mục hiện có 48 frame PNG, 91 MB.
+  Golden nghiệm thu vẫn dùng 3 frame cũ + 21 frame từ 3 video mới để tránh
+  thiên lệch một nguồn; 24 frame `vi_nb6u` còn lại để dành mở rộng sau.
+- Nam đề xuất đưa frame lên Git để Muse tự clone/pull về thay vì gửi zip qua chat.
+  `.gitignore` đang chặn `data/golden_frames/*` (chỉ chừa `.gitkeep` và `labels.csv`)
+- Repo có nhánh riêng `golden-data` chuyên gửi ảnh: kiểm chứng 14/12/2026
+  nhánh này ở commit `b71bde4`, gốc nhánh chứa đúng 27 PNG `vi_nb6u_*`
+  (55.463.718 byte), không chứa code. Nam chốt để nguyên PNG và đưa
+  21 frame mới lên `golden-data`, không đưa ảnh vào `main`;
+  code/docs/`labels.csv` vẫn commit thẳng `main`. Muse fetch `golden-data`
+  về gắn nhãn, `labels.csv` trỏ đúng tên `.png`.
+
+### Phát hiện khi mở frame 21 ảnh mới (14/12/2026)
+
+- Nam đã push 21 PNG lên `golden-data` thành commit `619e374`
+  (`b71bde4..619e374`); Muse fetch về, nhánh có 48 PNG.
+- 3 video mới là chế độ Gà Máy/PvE, không phải trận xếp hạng thường:
+  stage kiểu `1-5`, `1-10`, `2-5`, `3-8`, có bảng Điểm và nút Chiến Đấu,
+  không có scoreboard HP 8 người. Dùng được để kiểm shop/gold/level,
+  không dùng để nghiệm thu stage/HP của trận thường.
+- Quan trọng hơn: ROI hiện tại được hiệu chỉnh theo layout stream `vi_nb6u`
+  có facecam/chat overlay, HUD dưới bị đẩy sang phải. Frame full-screen
+  chuẩn (`vi_rock/encore/collab`) có level/gold/shop nằm lệch trái hơn hẳn,
+  nên extractor hiện tại sẽ cắt sai vùng trên màn hình game chuẩn.
+  Cần chốt layout đích trước khi gắn nhãn tiếp:
+  (A) HUD full-screen chuẩn cho overlay/VOD cá nhân, hiệu chỉnh lại ROI;
+  (B) giữ layout stream `vi_nb6u`.
+- Nhãn đọc thử từ frame full-screen, stage/HP để UNKNOWN vì khác chế độ:
+  `vi_rock_02m00s` gold 8, level 3, shop Yunara/Zoe/Gnar/Kennen/Kayn;
+  `vi_rock_05m00s` gold 9, level 6, shop Zoe/EMPTY/EMPTY/Nasus/Qiyana;
+  `vi_rock_08m00s` gold 37, level 7, shop Senna/Bard/Gragas/Renata Glasc/EMPTY;
+  `vi_rock_11m00s` gold 87, level 7, shop K'Sante/Kennen/Xayah/Briar/Mel;
+  `vi_rock_14m00s` gold 28, level 9, shop Galio/Katarina/Renata Glasc/Jax/Draven;
+  `vi_rock_17m00s` màn hình chọn lõi, gold/level/shop HIDDEN;
+  `vi_rock_20m00s` gold 3, level 10, shop Zeri/Syndra/Nunu & Willump/Twisted Fate/Twisted Fate;
+  `vi_encore_02m00s` gold 5, level 4, shop Lux/Ekko/Annie/Kennen/Sett;
+  `vi_collab_02m00s` gold 11, level 4, shop Zoe/Renekton/Annie/Gragas/Olaf.
+- Frame `vi_nb6u_01m53s` xác nhận shop_5 là EMPTY và HP bị panel Lillia che (HIDDEN).
+
+### Quyết định phạm vi 14/12/2026: chỉ xếp hạng, mùa hiện tại
+
+- Nam chốt: chỉ đánh xếp hạng, tại mùa giải hiện tại (Set 19),
+  cái gì không liên quan thì xóa.
+- Xóa khỏi golden: 21 frame Gà Máy/PvE (`vi_rock/encore/collab`) và
+  27 frame stream `vi_nb6u` layout facecam không phải HUD chuẩn.
+  `labels.csv` về chỉ còn header, chờ frame xếp hạng Set 19 full-screen.
+  Xóa file ở đầu nhánh `golden-data` không xóa lịch sử Git cũ;
+  muốn sạch cả lịch sử phải viết lại nhánh, chưa làm.
+- ROI lên v3 theo HUD full-screen chuẩn (đo ở mục trên):
+  stage x 0.365, level x 0.120, gold x 0.465, shop_slot_1 x 0.231,
+  pitch 0.1047 giữ nguyên. `own_hp_search` giữ tạm tọa độ v2,
+  hiệu chỉnh lại khi có frame xếp hạng full-screen có scoreboard.
+- Nguồn frame tiếp theo phải là trận xếp hạng Set 19, client VI,
+  1920x1080, HUD full-screen không facecam/chat overlay che HUD.
+  Pilot trước bulk: cắt vài frame từ video ứng viên, kiểm layout rồi mới cắt đủ.
