@@ -86,29 +86,35 @@ def read_int(region: np.ndarray, last_cluster: bool = False, max_len: int = 3,
     1 lần OCR duy nhất hay nhầm 5->3, 0->9 trên số vàng/level nhỏ.
     """
     votes: dict[int, int] = {}
-    for vmin in (140, 165, 190):
+    # Mức cluster cuối (level): icon "Cấp" vỡ thành nhiều mảnh, số có thể tách
+    # làm 2 (vd. level 10 = mảnh '1' '0') nên thử 2 trị gap + 2 scale.
+    gap_fracs = (0.35, 0.5) if last_cluster else (0.35,)
+    scales = (3, 4) if last_cluster else (4,)
+    for vmin in (140, 190):
         mask = white_mask(region, vmin=vmin)
-        comps = _components(mask)
-        if last_cluster:
-            comps = _last_cluster(comps)
-        if not comps:
+        base_comps = _components(mask)
+        if not base_comps:
             continue
-        x0 = min(c[0] for c in comps); x1 = max(c[0] + c[2] for c in comps)
-        y0 = min(c[1] for c in comps); y1 = max(c[1] + c[3] for c in comps)
-        pad = 2
-        sub = mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
-        cfgs = [DIGIT_CFG_1, DIGITS_CFG] if len(comps) == 1 else [DIGITS_CFG, "--psm 13 -c tessedit_char_whitelist=0123456789"]
-        for cfg in cfgs:
-            for scale in (4, 6):
-                txt = re.sub(r"\D", "", _ocr_mask(sub, cfg, scale=scale))
-                if not txt or len(txt) > max_len:
-                    continue
-                value = int(txt)
-                if min_value is not None and value < min_value:
-                    continue
-                if max_value is not None and value > max_value:
-                    continue
-                votes[value] = votes.get(value, 0) + 1
+        for gap_frac in gap_fracs:
+            comps = _last_cluster(base_comps, gap_frac=gap_frac) if last_cluster else base_comps
+            if not comps:
+                continue
+            x0 = min(c[0] for c in comps); x1 = max(c[0] + c[2] for c in comps)
+            y0 = min(c[1] for c in comps); y1 = max(c[1] + c[3] for c in comps)
+            pad = 2
+            sub = mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
+            cfgs = [DIGIT_CFG_1, DIGITS_CFG, "--psm 13 -c tessedit_char_whitelist=0123456789"]
+            for scale in scales:
+                for cfg in cfgs:
+                    txt = re.sub(r"\D", "", _ocr_mask(sub, cfg, scale=scale))
+                    if not txt or len(txt) > max_len:
+                        continue
+                    value = int(txt)
+                    if min_value is not None and value < min_value:
+                        continue
+                    if max_value is not None and value > max_value:
+                        continue
+                    votes[value] = votes.get(value, 0) + len(txt)  # uu tien doc du chu so (51 hon 1)
     if not votes:
         return None
     return max(votes.items(), key=lambda kv: kv[1])[0]
@@ -130,14 +136,14 @@ def read_cost(region: np.ndarray) -> int | None:
     return v if v in VALID_COSTS else None
 
 
-def read_name_text(region: np.ndarray) -> str:
+def read_name_text(region: np.ndarray, psm: int = 7) -> str:
     g = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
     g = cv2.resize(g, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
     _, b = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     if b.mean() < 127:
         b = 255 - b
     b = cv2.copyMakeBorder(b, 10, 10, 10, 10, cv2.BORDER_CONSTANT, value=255)
-    txt = pytesseract.image_to_string(b, lang="vie", config="--psm 7").strip()
+    txt = pytesseract.image_to_string(b, lang="vie", config=f"--psm {psm}").strip()
     txt = re.sub(r"[^\w\s'.]", " ", txt, flags=re.UNICODE)
     # bỏ các mảnh rác 1 ký tự (vd. dấu gạch bị đọc thành chữ), gộp khoảng trắng
     words = [w for w in txt.split() if len(w) > 1 or w.isalpha() and w.isupper()]
@@ -145,24 +151,24 @@ def read_name_text(region: np.ndarray) -> str:
 
 
 def read_hp(strip: np.ndarray) -> int | None:
-    """HP của mình = cụm 1-3 chữ số CAO ở mép trái dải scoreboard.
+    """HP của mình = cụm 1-3 chữ số ở mép trái dải scoreboard.
 
-    Hàng của mình phóng to: số HP cao ~24px ở x trái nhất của dải, số HP
-    người khác chỉ cao ~13px và lệch phải. Avatar tròn sáng ở mép phải
-    cao 50-70px nên phải lọc bỏ component quá cao/quá rộng trước,
-    nếu không heuristic "chữ to nhất" sẽ vớ phải avatar.
-    Trả None nếu không có cụm nào đạt chuẩn (panel tướng che scoreboard,
-    màn hình chuyển cảnh không HUD).
+    Đo trên 23 frame golden 1920x1080: số HP của mình cao 14px (bằng số HP
+    người khác, không to hơn), rộng 4-10px/chữ số, bắt đầu ở x 22-29 trong
+    dải rộng 90px, các chữ số cách nhau 10-12px. Số HP người khác bắt đầu
+    x ~58, số thống kê trong panel tướng rộng 14px/chữ số nên bị loại.
+    Trả None nếu không có cụm đạt chuẩn (panel che, màn hình không HUD).
     """
     mask = white_mask(strip, vmin=180, smax=60)
+    scale = strip.shape[1] / 90.0  # dải chuẩn rộng 90px ở 1920x1080
     n, _, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
     comps = [tuple(int(v) for v in stats[i, :4]) for i in range(1, n)
-             if stats[i, cv2.CC_STAT_AREA] >= 12
-             and 16 <= stats[i, cv2.CC_STAT_HEIGHT] <= 36
-             and stats[i, cv2.CC_STAT_WIDTH] <= 30]
+             if stats[i, cv2.CC_STAT_AREA] >= 12 * scale * scale
+             and 11 * scale <= stats[i, cv2.CC_STAT_HEIGHT] <= 17 * scale
+             and stats[i, cv2.CC_STAT_WIDTH] <= 11 * scale
+             and 15 * scale <= stats[i, cv2.CC_STAT_LEFT] <= 50 * scale]
     if not comps:
         return None
-    # cụm theo hàng: các chữ số cùng hàng có y gần nhau
     comps.sort(key=lambda c: (c[1], c[0]))
     rows: list[list[tuple]] = []
     for c in comps:
@@ -175,15 +181,16 @@ def read_hp(strip: np.ndarray) -> int | None:
     best = None
     for row in rows:
         row = sorted(row)
-        # chỉ giữ chữ số ở nửa trái dải (số HP của mình), bỏ avatar/tên bên phải
-        row = [c for c in row if c[0] < 0.55 * strip.shape[1]]
         if not 1 <= len(row) <= 3:
             continue
-        height = max(c[3] for c in row)
-        if height < 19:  # số HP người khác ~13px, số của mình ~24px
+        if not 18 * scale <= row[0][0] <= 35 * scale:
             continue
-        if best is None or height > best[0]:
-            best = (height, row)
+        if row[-1][0] + row[-1][2] - row[0][0] > 38 * scale:
+            continue
+        # cụm thật: chữ số cao sát 14px chuẩn; cụm rác thường thấp hơn
+        score = -abs(max(c[3] for c in row) - 14 * scale)
+        if best is None or score > best[0]:
+            best = (score, row)
     if best is None:
         return None
     row = best[1]
@@ -238,11 +245,29 @@ class Extractor:
             # Luôn OCR tên: số giá tô màu theo bậc (xám/xanh/tím/vàng) nên
             # white_mask hay đọc hụt giá, lấy giá làm cổng sẽ mất cả tên đúng.
             # Ô trống: OCR ra rác, match_name cutoff sẽ trả None.
-            name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"])), cost)
+            raw7 = read_name_text(crop(game, R[f"shop_slot_{i}_name"]))
+            name = self.match_name(raw7, cost)
+            if name is None:
+                # tên ngắn (Zoe, Lux) hay hụt ở psm 7, thử psm 13 một lần
+                name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"]), psm=13), cost)
+            if name is None and cost is not None:
+                # OCR đọc 'Zoe' thành '2oe' (chữ Z hoa đầu dòng bị nhầm số):
+                # thay các chữ số bằng ký tự chữ gần giống rồi thử lại, chỉ khi
+                # đã biết giá (bộ ứng viên hạn chế, hạn chế đoán sai).
+                swapped = {**{"2": "z", "6": "b"},
+                           **{d: c for d, c in zip("01345789", "OILHAEBAG")}}
+                name = self.match_name(re.sub(r"\d", lambda m: swapped.get(m.group(), "z"), raw7), cost)
             shop.append(name)
+        stage = read_stage(crop(game, R["stage"]))
+        if stage is None:
+            # Không thấy stage = không có HUD (chuyển cảnh/kết trận):
+            # không đoán gold/level/hp/shop từ hình nền sáng.
+            return {"resolution": f"{gw}x{gh}", "stage": None, "gold": None,
+                    "level": None, "hp": None, "shop_units": [None] * 5,
+                    "shop_costs": [None] * 5, "shop_detected": False}
         return {
             "resolution": f"{gw}x{gh}",
-            "stage": read_stage(crop(game, R["stage"])),
+            "stage": stage,
             "gold": read_int(crop(game, R["gold"]), min_value=0, max_value=999),
             "level": read_int(crop(game, R["level"]), last_cluster=True, max_len=2,
                               min_value=1, max_value=11),

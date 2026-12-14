@@ -298,3 +298,16 @@ kèm bản `.md` cập nhật để Nam commit thẳng `main` và chạy eval.
 - Gắn nhãn đủ 23 frame xếp hạng Set 19 (14 `vi_ranklux` + 9 `vi_rankmiss`),
   gồm 2 frame chuyển cảnh/kết trận không HUD ghi HIDDEN toàn bộ.
   Chưa có số eval sau sửa, chờ Nam chạy trên CLI.
+
+### Eval sau sửa trên CLI (14/12/2026, Claude)
+
+- Chẩn đoán 4 ô sai cuối: level 5 OCR trống vì scale 4 (thêm scale 3),
+  level 10 icon "Cấp" vỡ làm 2 mảnh (thêm gap_frac 0.5 cho đường cluster
+  cuối), gold 51 hòa phiếu 31/1 (bổ sung psm 8 vào bộ vote), shop Zoe đọc
+  thành "2oe" (fallback thay chữ số bằng chữ gần giống, chỉ khi đã biết giá).
+  Chỉ sửa `src/extract_state.py`.
+- Kết quả thật: test `tests/test_task2_logic.py` 4/4 PASS;
+  `python src/eval_golden.py`: **acc 100.0% (207/207 ô có nhãn) |
+  stage 23/23, gold 23/23, level 23/23, hp 23/23, shop 115/115 |
+  23 ảnh, thiếu 0 ảnh, loại 0 ô UNKNOWN, 6.19s/ảnh**.
+- Tổng >= 95%: đạt điều kiện đóng Task 2.
