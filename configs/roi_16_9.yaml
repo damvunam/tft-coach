@@ -4,35 +4,34 @@
 #   w, h : chiều rộng / chiều cao
 # Pixel = round(ratio * game_width|game_height) -> dùng chung cho 720p/1080p/1440p/4K.
 #
-# v3 (14/12/2026): chỉ trận XẾP HẠNG, mùa hiện tại (Set 19), HUD full-screen chuẩn.
-# Đo trên frame 1920x1080 full-screen: stage x 0.371-0.390, level x 0.125-0.160,
-# gold quanh x 0.483, shop_slot_1 x 0.231-0.332. Bản v2 hiệu chỉnh theo layout
-# stream có facecam (HUD đẩy phải ~0.057) nên cắt sai trên màn hình chuẩn, đã bỏ.
-# own_hp_search giữ tạm tọa độ v2, phải hiệu chỉnh lại trên frame xếp hạng
-# full-screen có scoreboard trước khi nghiệm thu HP.
+# v4 (14/12/2026): chỉ trận XẾP HẠNG, mùa hiện tại (Set 19).
+# Pilot 6 frame xếp hạng từ 2 nguồn (vi_ranklux, vi_rankmiss) xác nhận HUD
+# xếp hạng nằm ở tọa độ v2: stage x ~0.397, level x 0.176, gold x 0.526,
+# shop_slot_1 x 0.2875, own HP x ~0.922. Bản v3 đo trên frame Gà Máy/PvE
+# (HUD mode đó lệch trái ~0.057) là sai cho xếp hạng, đã hoàn lại tọa độ v2.
 # Kiểm tra lại: python src/viz_roi.py --image <frame.png>
 
 meta:
-  version: 3
+  version: 4
   aspect_ratio: "16:9"
   client_language: "vi_VN"           # chỉ hỗ trợ client tiếng Việt ("Cấp 10", "Mua XP", "Đổi lại")
   reference_resolution: "1920x1080"
   patch_version: "Set 19"             # chỉ mùa hiện tại, chỉ xếp hạng
   calibrated: true
-  calibration_source: "frame 1920x1080 HUD full-screen chuẩn; HP chờ frame xếp hạng full-screen"
+  calibration_source: "6 frame pilot xếp hạng Set 19 1920x1080, 2 nguồn vi_ranklux/vi_rankmiss"
 
 regions:
   # --- Thông số đơn ---
-  stage:          { x: 0.3650, y: 0.0040, w: 0.0320, h: 0.0280 }   # "5-1" thanh trên cùng
-  level:          { x: 0.1200, y: 0.8140, w: 0.0450, h: 0.0350 }   # "Cấp 10" phía trên nút Mua XP
-  gold:           { x: 0.4650, y: 0.8140, w: 0.0350, h: 0.0350 }   # số vàng, đủ rộng cho 3 chữ số
+  stage:          { x: 0.3969, y: 0.0056, w: 0.0276, h: 0.0241 }   # "5-1" thanh trên cùng
+  level:          { x: 0.1760, y: 0.8140, w: 0.0430, h: 0.0350 }   # "Cấp 10" phía trên nút Mua XP
+  gold:           { x: 0.5260, y: 0.8204, w: 0.0313, h: 0.0333 }   # số vàng, đủ rộng cho 3 chữ số
 
-  # --- Shop: 5 thẻ tướng (slot_1 x 0.231, pitch 0.1047, rộng 0.0990) ---
-  shop_slot_1:    { x: 0.2310, y: 0.8574, w: 0.0990, h: 0.1389 }
-  shop_slot_2:    { x: 0.3357, y: 0.8574, w: 0.0990, h: 0.1389 }
-  shop_slot_3:    { x: 0.4404, y: 0.8574, w: 0.0990, h: 0.1389 }
-  shop_slot_4:    { x: 0.5451, y: 0.8574, w: 0.0990, h: 0.1389 }
-  shop_slot_5:    { x: 0.6498, y: 0.8574, w: 0.0990, h: 0.1389 }
+  # --- Shop: 5 thẻ tướng (slot_1 x 0.2875, pitch 0.1047, rộng 0.0990) ---
+  shop_slot_1:    { x: 0.2875, y: 0.8574, w: 0.0990, h: 0.1389 }
+  shop_slot_2:    { x: 0.3922, y: 0.8574, w: 0.0990, h: 0.1389 }
+  shop_slot_3:    { x: 0.4969, y: 0.8574, w: 0.0990, h: 0.1389 }
+  shop_slot_4:    { x: 0.6016, y: 0.8574, w: 0.0990, h: 0.1389 }
+  shop_slot_5:    { x: 0.7063, y: 0.8574, w: 0.0990, h: 0.1389 }
 
   # --- HP bản thân ---
   # Các hàng scoreboard KHÔNG cách đều (hàng của mình to hơn, đẩy các hàng khác),

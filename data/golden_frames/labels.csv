@@ -1,1 +1,7 @@
 frame,stage,gold,level,hp,shop_1,shop_2,shop_3,shop_4,shop_5
+vi_ranklux_01m00s.png,2-7,51,5,78,Qiyana,Camille,Gnar,Olaf,Sett
+vi_ranklux_02m00s.png,3-1,54,5,78,EMPTY,Kayn,EMPTY,EMPTY,Briar
+vi_ranklux_03m00s.png,3-2,46,6,78,Illaoi,Karthus,Malzahar,Lillia,Jax
+vi_rankmiss_01m00s.png,2-2,16,4,100,Zoe,Neeko,Olaf,Varus,Lucian
+vi_rankmiss_02m00s.png,3-7,50,7,HIDDEN,EMPTY,EMPTY,EMPTY,EMPTY,EMPTY
+vi_rankmiss_03m00s.png,5-2,25,9,49,Bard,Aurora,EMPTY,Qiyana,EMPTY

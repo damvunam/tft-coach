@@ -261,3 +261,22 @@ kèm bản `.md` cập nhật để Nam commit thẳng `main` và chạy eval.
 - Nguồn frame tiếp theo phải là trận xếp hạng Set 19, client VI,
   1920x1080, HUD full-screen không facecam/chat overlay che HUD.
   Pilot trước bulk: cắt vài frame từ video ứng viên, kiểm layout rồi mới cắt đủ.
+
+### Pilot xếp hạng và sửa ROI v4 (14/12/2026)
+
+- Nam đã áp gói ranked/ROI v3 lên `main` thành `75b2d4e`, xóa 48 frame cũ
+  khỏi `golden-data` thành `b2882cc`, cắt pilot 6 frame xếp hạng Set 19
+  và push `golden-data` thành `582e896`. Muse fetch kiểm chứng tree `main`
+  khớp bản đã giao, `golden-data` chỉ còn 6 frame pilot.
+- Nguồn pilot: `SnVBZ5s9mKc` dài 1724 giây, 1920x1080 (`vi_ranklux`);
+  `WEJP0E0koY4` dài 306 giây, 2560x1440 (`vi_rankmiss`, frame cắt ra 1920x1080).
+- Kiểm 6 frame: cả hai đều trận xếp hạng Set 19 và HUD nằm đúng tọa độ ROI v2
+  (level x 0,176, gold x 0,526, shop ô 1 x 0,2875, own HP x ~0,922).
+  Kết luận sửa sai: HUD lệch trái là đặc điểm mode Gà Máy/PvE, không phải
+  layout stream; ROI v3 đo trên frame PvE là sai cho xếp hạng.
+  ROI lên v4 hoàn lại tọa độ v2, giữ phạm vi chỉ xếp hạng Set 19.
+- Nhãn 6 frame pilot đã ghi vào `labels.csv`, gồm HP 78/78/78/100/HIDDEN/49
+  và các ô shop EMPTY rõ ràng. Overlay QR/facecam/phụ đề/team-builder
+  không che stage/gold/level/shop name; facecam `vi_ranklux` che giá ô shop 5.
+- Bulk tiếp theo: thêm 11 frame `vi_ranklux` mỗi 2 phút và 6 frame
+  `vi_rankmiss`, tổng golden 23 frame từ 2 nguồn xếp hạng, rồi gắn nhãn và eval.
