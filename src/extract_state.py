@@ -15,6 +15,7 @@ import argparse
 import difflib
 import os
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from multiprocessing import Pool
 from pathlib import Path
@@ -30,6 +31,10 @@ from roi import DEFAULT_CONFIG, Box, crop, detect_game_area, load_rois
 IMG_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 VIDEO_EXT = {".mp4", ".mkv", ".webm", ".mov", ".avi"}
 STAGE_RE = re.compile(r"^[1-9]-[1-7]$")
+VALID_COSTS = {1, 2, 3, 4, 5, 7}  # Set 19 co tuong 7 vang, khong co 6 vang
+DEFAULT_CHAMPIONS = os.environ.get(
+    "TFT_CHAMPIONS", str(Path(__file__).resolve().parent.parent / "configs" / "champions_set19.txt")
+)
 DIGITS_CFG = "--psm 7 -c tessedit_char_whitelist=0123456789"
 DIGIT_CFG_1 = "--psm 8 -c tessedit_char_whitelist=0123456789"
 
@@ -73,7 +78,8 @@ def _ocr_mask(mask: np.ndarray, cfg: str, lang: str = "eng", scale: int = 4) -> 
     return pytesseract.image_to_string(m, lang=lang, config=cfg).strip()
 
 
-def read_int(region: np.ndarray, last_cluster: bool = False, max_len: int = 3) -> int | None:
+def read_int(region: np.ndarray, last_cluster: bool = False, max_len: int = 3,
+             min_value: int | None = None, max_value: int | None = None) -> int | None:
     """Đọc 1 số nguyên từ vùng crop (vàng, level)."""
     mask = white_mask(region)
     comps = _components(mask)
@@ -87,7 +93,14 @@ def read_int(region: np.ndarray, last_cluster: bool = False, max_len: int = 3) -
     sub = mask[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
     cfg = DIGIT_CFG_1 if len(comps) == 1 else DIGITS_CFG  # 1 ký tự: psm 8 ổn định hơn psm 7
     txt = re.sub(r"\D", "", _ocr_mask(sub, cfg))
-    return int(txt) if txt and len(txt) <= max_len else None
+    if not txt or len(txt) > max_len:
+        return None
+    value = int(txt)
+    if min_value is not None and value < min_value:
+        return None
+    if max_value is not None and value > max_value:
+        return None
+    return value
 
 
 def read_stage(region: np.ndarray) -> str | None:
@@ -103,7 +116,7 @@ def read_stage(region: np.ndarray) -> str | None:
 
 def read_cost(region: np.ndarray) -> int | None:
     v = read_int(region, max_len=1)
-    return v if v in (1, 2, 3, 4, 5) else None
+    return v if v in VALID_COSTS else None
 
 
 def read_name_text(region: np.ndarray) -> str:
@@ -147,38 +160,62 @@ def read_hp(strip: np.ndarray) -> int | None:
 
 
 # ----------------------------------------------------------------------------- trạng thái
+def normalize_name(text: str) -> str:
+    """Bo dau, dau cau va khoang trang thua de so khop OCR (K'Sante -> ksante)."""
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
 @dataclass
 class Extractor:
     rois: dict[str, Box]
-    champions: list[str] = field(default_factory=list)
+    champions: list[tuple[str, int | None]] = field(default_factory=list)
     match_cutoff: float = 0.75
 
-    def match_name(self, raw: str) -> str | None:
+    def match_name(self, raw: str, cost: int | None = None) -> str | None:
         raw = raw.strip()
         if not raw:
             return None
         if not self.champions:
             return raw if len(raw) >= 2 else None
-        hit = difflib.get_close_matches(raw.lower(), [c.lower() for c in self.champions], n=1, cutoff=self.match_cutoff)
-        return next(c for c in self.champions if c.lower() == hit[0]) if hit else None
+        candidates = self.champions
+        if cost is not None:
+            same_cost = [c for c in candidates if c[1] == cost]
+            if same_cost:
+                candidates = same_cost
+        raw_norm = normalize_name(raw)
+        for name, _ in candidates:
+            if normalize_name(name) == raw_norm:
+                return name
+        by_norm = {normalize_name(name): name for name, _ in candidates}
+        hit = difflib.get_close_matches(raw_norm, list(by_norm), n=1, cutoff=self.match_cutoff)
+        return by_norm[hit[0]] if hit else None
 
     def extract(self, frame: np.ndarray) -> dict:
         gx, gy, gw, gh = detect_game_area(frame)
         game = frame[gy:gy + gh, gx:gx + gw]
         R = self.rois
         shop: list[str | None] = []
+        shop_costs: list[int | None] = []
         for i in range(1, 6):
             cost = read_cost(crop(game, R[f"shop_slot_{i}_cost"]))
+            shop_costs.append(cost)
             # Ô trống/không phải pha mua: không có giá hợp lệ -> bỏ qua, khỏi tốn OCR tên
-            name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"]))) if cost else None
+            name = self.match_name(read_name_text(crop(game, R[f"shop_slot_{i}_name"])), cost) if cost else None
             shop.append(name)
         return {
             "resolution": f"{gw}x{gh}",
             "stage": read_stage(crop(game, R["stage"])),
-            "gold": read_int(crop(game, R["gold"])),
-            "level": read_int(crop(game, R["level"]), last_cluster=True, max_len=2),
+            "gold": read_int(crop(game, R["gold"]), min_value=0, max_value=999),
+            "level": read_int(crop(game, R["level"]), last_cluster=True, max_len=2,
+                              min_value=1, max_value=11),
             "hp": read_hp(crop(game, R["own_hp_search"])),
             "shop_units": shop,
+            "shop_costs": shop_costs,
+            # Chi khang dinh "thay shop" khi doc duoc it nhat 1 gia hop le.
+            # False khong dong nghia shop an: shop mo nhung 5 o trong cung cho False.
+            "shop_detected": any(c is not None for c in shop_costs),
         }
 
 
@@ -216,7 +253,7 @@ def iter_video(path: Path, every: float):
 _EXTRACTOR: Extractor | None = None
 
 
-def _init_worker(config: str, champions: list[str]):
+def _init_worker(config: str, champions: list[tuple[str, int | None]]):
     global _EXTRACTOR
     _EXTRACTOR = Extractor(load_rois(config), champions)
 
@@ -226,13 +263,21 @@ def _work(item):
     return name, ts, _EXTRACTOR.extract(img)
 
 
-def load_champions(path: str | None) -> list[str]:
+def load_champions(path: str | None) -> list[tuple[str, int | None]]:
+    """Doc file tuong: moi dong `Ten|gia` (gia tuy chon, vd. `Sona|7` hoac `Sona`)."""
     if not path:
         return []
-    return [l.strip() for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    champions: list[tuple[str, int | None]] = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, sep, cost = line.partition("|")
+        champions.append((name.strip(), int(cost) if sep and cost.strip().isdigit() else None))
+    return champions
 
 
-def extract_all(items, config: str, champions: list[str], workers: int):
+def extract_all(items, config: str, champions: list[tuple[str, int | None]], workers: int):
     if workers <= 1:
         _init_worker(config, champions)
         yield from map(_work, items)
@@ -246,8 +291,8 @@ def main() -> None:
     ap.add_argument("--input", required=True, help="Thư mục ảnh hoặc file video")
     ap.add_argument("--out", default=os.environ.get("TFT_OUT", "data/states.parquet"))
     ap.add_argument("--config", default=DEFAULT_CONFIG)
-    ap.add_argument("--champions", default=os.environ.get("TFT_CHAMPIONS"),
-                    help="File txt tên tướng (mỗi dòng 1 tên) để so khớp gần đúng")
+    ap.add_argument("--champions", default=DEFAULT_CHAMPIONS,
+                    help="File txt tên tướng, mỗi dòng Ten|gia (mặc định configs/champions_set19.txt; truyền chuỗi rỗng để tắt)")
     ap.add_argument("--source-type", default="personal_vod", choices=["youtube_pro", "personal_vod"])
     ap.add_argument("--patch-version", default="unknown")
     ap.add_argument("--video-id", default=None, help="Mặc định: tên thư mục/file")
@@ -266,7 +311,8 @@ def main() -> None:
             "source_type": a.source_type, "patch_version": a.patch_version,
             "video_id": video_id, "timestamp_sec": float(ts), "resolution": st["resolution"],
             "stage": st["stage"], "gold": st["gold"], "level": st["level"], "hp": st["hp"],
-            "shop_units": st["shop_units"], "action_label": "unknown",
+            "shop_units": st["shop_units"], "shop_costs": st["shop_costs"],
+            "shop_detected": st["shop_detected"], "action_label": "unknown",
         })
         print(f"[{len(rows)}] {name} ts={ts:.1f} stage={st['stage']} gold={st['gold']} lv={st['level']} "
               f"hp={st['hp']} shop={st['shop_units']}", flush=True)

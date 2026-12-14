@@ -1,0 +1,96 @@
+# TFT Set 19 (Prismatic Tour, patch 19.1) - ten hien thi trong shop | gia vang
+# 94 tuong, 93 ten hien thi duy nhat: Akali K/DA va Akali True Damage deu hien thi "Akali", gia 5.
+# Nguon doi chieu 14/12/2026: danh sach 15/18/16/22/19/4 tuong theo gia 1/2/3/4/5/7.
+Elise|1
+Gnar|1
+Katarina|1
+Kayn|1
+Kennen|1
+Kobuko|1
+Lillia|1
+Neeko|1
+Olaf|1
+Sett|1
+Taric|1
+Varus|1
+Yunara|1
+Ziggs|1
+Zoe|1
+Annie|2
+Ashe|2
+Camille|2
+Ezreal|2
+Gragas|2
+Illaoi|2
+Jax|2
+Karthus|2
+Lucian|2
+Lulu|2
+Lux|2
+Nasus|2
+Qiyana|2
+Renata Glasc|2
+Renekton|2
+Samira|2
+Seraphine|2
+Tristana|2
+Amumu|3
+Bard|3
+Braum|3
+Briar|3
+Draven|3
+Ekko|3
+Evelynn|3
+Galio|3
+K'Sante|3
+Kai'Sa|3
+Malzahar|3
+Senna|3
+Swain|3
+Syndra|3
+Tibbers|3
+Viego|3
+Ahri|4
+Alistar|4
+Alune|4
+Aurora|4
+Garen|4
+Graves|4
+Jhin|4
+Jinx|4
+Kayle|4
+Leona|4
+Locke|4
+Mel|4
+Shyvana|4
+Thresh|4
+Vayne|4
+Wukong|4
+Xayah|4
+Yasuo|4
+Yone|4
+Yorick|4
+Yuumi|4
+Zac|4
+Akali|5
+Aphelios|5
+Dr. Mundo|5
+Gwen|5
+Janna|5
+Lee Sin|5
+Miss Fortune|5
+Mordekaiser|5
+Nidalee|5
+Nunu & Willump|5
+Pyke|5
+Rell|5
+Taliyah|5
+Teemo|5
+Twisted Fate|5
+Vi|5
+Vladimir|5
+Zeri|5
+Baron Nashor|7
+Rakan|7
+Smeech|7
+Sona|7
