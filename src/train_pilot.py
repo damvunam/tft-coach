@@ -77,6 +77,10 @@ def main():
     print(f"Mau train/test: {len(y_train)} ({len(train_frames)} frame) / {len(y_test)} ({len(test_frames)} frame)")
     print(f"Accuracy test: {acc:.4f} ({acc*100:.2f}%)")
     print(f"Baseline doan '{maj}': {base:.4f} ({base*100:.2f}%)")
+    ue=y_test!="EMPTY"; ee=~ue
+    print(f"  O EMPTY: {int(ee.sum())} mau, dung {int((y_pred[ee]==y_test[ee]).sum())}")
+    print(f"  O tuong: {int(ue.sum())} mau, dung {int((y_pred[ue]==y_test[ue]).sum())}  <- so quan trong")
+    print(f"So lop train/test: {len(set(y_train))} / {len(set(y_test))}")
     print("Cap nham nhieu nhat:",conf.most_common(1)[0] if conf else "khong co")
     print(f"Suy luan moi o: {avg_ms:.4f} ms")
 if __name__=="__main__": main()

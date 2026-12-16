@@ -1,4 +1,5 @@
 from __future__ import annotations
+# Chuan hoa Claude 15/12: uu tien file exact, them --dx/--dy.
 # Gemini viet, Muse kiem chung 15/12/2026: 24 frame ok, 216 o,
 # 22/26 frame khop nhan exact, 0 lech cot. Xem docs/2026-12-15-gemini-crop-train-check.md
 import argparse, csv, re
@@ -60,8 +61,17 @@ def resolve_bench_slots(row):
         return ("ok",norm+["EMPTY"]*(BENCH_SLOTS-len(norm)))
     parsed=parse_explicit_9slot_note(note,non_empty)
     return ("ok",parsed) if parsed is not None else ("position_uncertain",None)
-def crop_cell(img,x_norm,y_norm):
-    width,height=img.size; cx=x_norm*width; cy=y_norm*height
+def load_exact_slots(path):
+    if not path.is_file(): return None
+    out={}
+    with path.open(encoding="utf-8-sig",newline="") as f:
+        for r in csv.DictReader(f):
+            toks=[t.strip() for t in (r.get("bench_slots_9") or "").split(";")]
+            if len(toks)!=BENCH_SLOTS or any(t.upper() in INVALID_UNIT_TOKENS or not t for t in toks): continue
+            out[(r.get("frame") or "").strip()]=["EMPTY" if t.upper()=="EMPTY" else t for t in toks]
+    return out
+def crop_cell(img,x_norm,y_norm,dx=0.0,dy=0.0):
+    width,height=img.size; cx=(x_norm+dx)*width; cy=(y_norm+dy)*height
     half_w=(CROP_W_RATIO*width)/2.0; half_h=(CROP_H_RATIO*height)/2.0
     left=max(0,int(round(cx-half_w))); top=max(0,int(round(cy-half_h)))
     right=min(width,int(round(cx+half_w))); bottom=min(height,int(round(cy+half_h)))
@@ -73,17 +83,29 @@ def parse_args():
     p.add_argument("--labels",type=Path,default=Path("data/golden_frames/labels_board.csv"))
     p.add_argument("--grid",type=Path,default=Path("configs/board_cells_16x10.yaml"))
     p.add_argument("--out",type=Path,default=Path("data/cells"))
+    p.add_argument("--slots",type=Path,default=Path("data/golden_frames/labels_bench_slots_exact.csv"),
+                   help="File nhan 9 o chinh xac (uu tien). Neu co file nay, chi dung frame trong do; khong doan vi tri tu note.")
+    p.add_argument("--dx",type=float,default=0.0,help="Dich tam crop theo chieu ngang (ty le anh, +phai)")
+    p.add_argument("--dy",type=float,default=0.0,help="Dich tam crop theo chieu doc (ty le anh, +xuong)")
     return p.parse_args()
 def main():
     args=parse_args(); bench_cells=load_bench_cells(args.grid)
     crops_dir=args.out/"crops"; crops_dir.mkdir(parents=True,exist_ok=True)
     index_path=args.out/"index.csv"; index_rows=[]; class_counts=Counter()
     missing=[]; uncertain=0; cropped=0
-    with args.labels.open("r",encoding="utf-8-sig",newline="") as f:
-        for row in csv.DictReader(f):
+    exact=load_exact_slots(args.slots)
+    if exact is not None:
+        print(f"[NGUON NHAN] {args.slots} ({len(exact)} frame, 9 o chinh xac)")
+        src_rows=[{"frame":k,"_slots":v} for k,v in exact.items()]
+    else:
+        print(f"[NGUON NHAN] {args.labels} (doan vi tri tu note, kem tin cay hon)")
+        with args.labels.open("r",encoding="utf-8-sig",newline="") as f: src_rows=list(csv.DictReader(f))
+    if True:
+        for row in src_rows:
             frame_name=(row.get("frame") or "").strip()
             if not frame_name: continue
-            status,slots=resolve_bench_slots(row)
+            if "_slots" in row: status,slots="ok",row["_slots"]
+            else: status,slots=resolve_bench_slots(row)
             if status=="position_uncertain": uncertain+=1; continue
             if status!="ok" or slots is None: continue
             img_path=args.frames/frame_name
@@ -96,7 +118,7 @@ def main():
             stem=Path(frame_name).stem
             for cell,label in zip(bench_cells,slots):
                 out_file=crops_dir/f"{stem}_r{cell['row']}_c{cell['col']}.png"
-                crop_cell(img,cell["x"],cell["y"]).save(out_file,format="PNG")
+                crop_cell(img,cell["x"],cell["y"],args.dx,args.dy).save(out_file,format="PNG")
                 cropped+=1; class_counts[label]+=1
                 index_rows.append({"frame":frame_name,"row":str(cell["row"]),"col":str(cell["col"]),"label":label,"path":out_file.as_posix()})
     with index_path.open("w",encoding="utf-8",newline="") as f:
