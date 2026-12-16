@@ -1,0 +1,27 @@
+frame,bench_slots_9,source_confidence,note
+vi_cafe_02m00s.png,Senna;Swain;Kennen;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Senna/Swain/Kennen then EMPTY; Cafe Senna RNj9XbgPKRk
+vi_cafe_06m00s.png,Ekko;Olaf;Kayn;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam corrected Ekko/Olaf/Kayn then EMPTY; Muse guessed Yasuo/Amumu/Senna
+vi_cafe_09m00s.png,Ekko;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,"Nam verified Ekko only; winged figure at right is little legend, not a unit"
+vi_cafe_10m00s.png,Amumu;Amumu;Ekko;Kayn;EMPTY;EMPTY;Gnar;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Amumu/Amumu/Ekko/Kayn/EMPTY/EMPTY/Gnar
+vi_cafe_11m00s.png,Ekko;Ekko;Senna;Senna;Kayn;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Ekko/Ekko/Senna/Senna/Kayn then EMPTY
+vi_cafe_13m00s.png,Senna;Senna;Amumu;Kayn;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Senna/Senna/Amumu/Kayn then EMPTY
+vi_cafe_14m00s.png,Amumu;Amumu;Kayn;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Amumu/Amumu/Kayn then EMPTY
+vi_cafe_15m00s.png,Kayn;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified Kayn only then EMPTY; opponent arena
+vi_cafe_16m00s.png,Kayn;Swain;Gragas;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam corrected Kayn/Swain/Gragas then EMPTY; Muse guessed Braum
+vi_cafe_17m00s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_18m00s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_19m00s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_20m00s.png,Yone;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,"Nam verified Yone only; blue glow is mouse hover, cursor is triangle"
+vi_cafe_21m00s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_jhin_02m00s.png,Elise;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;Lillia,bench_user_verified_board_low,"Nam verified Elise first, Lillia last; positions approximate"
+vi_ranklux_00m30s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench empty; extra frame offset 30s
+vi_ranklux_01m00s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,Nam verified bench empty
+vi_ranklux_01m30s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;Lux;Annie,bench_user_verified_board_low,Nam verified EMPTY x7/Lux/Annie; extra frame offset 30s
+vi_ranklux_03m30s.png,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;Annie;Lux,bench_user_verified_board_low,Nam verified EMPTY x7/Annie/Lux; extra frame offset 30s
+vi_ranklux_04m30s.png,Neeko;Neeko;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;Annie;Lux,bench_user_verified_board_low,Nam verified Neeko/Neeko/EMPTY x5/Annie/Lux; extra frame offset 30s
+vi_ranklux_13m00s.png,Annie;Neeko;Nidalee;Karthus;Renata Glasc;EMPTY;EMPTY;Annie;Annie,bench_user_verified_board_low,Nam verified Annie/Neeko/Nidalee/Karthus/Renata/EMPTY/EMPTY/Annie/Annie
+vi_ranklux_15m00s.png,Neeko;Rell;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,"Nam verified Neeko/Rell, rest empty"
+vi_ranklux_25m00s.png,Neeko;Shyvana;Shyvana;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,"Nam verified Neeko/Shyvana/Shyvana, rest empty"
+vi_rankmiss_01m00s.png,Kayn;Kennen;Elise;Katarina;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,bench_user_verified_board_low,"Nam verified Kayn/Kennen/Elise/Katarina, rest empty"
+vi_rankmiss_01m30s.png,Neeko;Lucian;Shyvana;Katarina;Briar;EMPTY;EMPTY;EMPTY;Lux,bench_user_verified_board_partial,"bench verified by Nam; board partial: front row Neeko, back row Lucian, rest not identified in combat"
+vi_rankmiss_03m00s.png,Bard;Lux;Shyvana;Annie;Briar;Nunu & Willump;EMPTY;Galio;K'Sante,bench_board_user_verified,"bench and 28-cell board (4 rows x 7, top row first, left to right) verified by Nam 14/12/2026; bench slot7 empty; board has 10 units at level 9"

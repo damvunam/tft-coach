@@ -1,0 +1,58 @@
+frame,bench_count,bench_units,board_count,board_units,phase,confidence,note
+vi_cafe_01m00s.png,,OBSCURED,,UNKNOWN,augment_choice,bench_obscured_augment_verified,Cafe Senna 19.1c RNj9XbgPKRk; augments Ha Do Van/Kien Nhan Hoc Tap/Quan Doan 3 Sao at 2-1; bench obscured
+vi_cafe_02m00s.png,3,Senna;Swain;Kennen,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Senna/Swain/Kennen then EMPTY; Cafe Senna RNj9XbgPKRk
+vi_cafe_03m00s.png,,HIDDEN,,UNKNOWN,carousel_or_transition,hidden_no_bench,"Carousel/transition, no bench visible; Cafe Senna"
+vi_cafe_04m00s.png,,OBSCURED,,UNKNOWN,team_builder_overlay,bench_obscured,Team builder overlay covers bench
+vi_cafe_05m00s.png,,HIDDEN,,UNKNOWN,non_game_segment,hidden_no_bench,"Edited non-game segment, no HUD/bench"
+vi_cafe_06m00s.png,3,Ekko;Olaf;Kayn,,UNKNOWN,unknown,bench_user_verified_board_low,Nam corrected Ekko/Olaf/Kayn then EMPTY; Muse guessed Yasuo/Amumu/Senna
+vi_cafe_07m00s.png,,OBSCURED,,UNKNOWN,augment_choice,bench_obscured_augment_verified,Augments Lua Chon Doc Quyen/Trang Bi Pandora II+/Song Ca Ky La II at 3-2; bench obscured
+vi_cafe_08m00s.png,,HIDDEN,,UNKNOWN,carousel_or_transition,hidden_no_bench,"Carousel/transition, no bench visible"
+vi_cafe_09m00s.png,1,Ekko,,UNKNOWN,unknown,bench_user_verified_board_low,"Nam verified Ekko only; winged figure at right is little legend, not a unit"
+vi_cafe_10m00s.png,5,Amumu;Amumu;Ekko;Kayn;Gnar,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Amumu/Amumu/Ekko/Kayn/EMPTY/EMPTY/Gnar
+vi_cafe_11m00s.png,5,Ekko;Ekko;Senna;Senna;Kayn,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Ekko/Ekko/Senna/Senna/Kayn then EMPTY
+vi_cafe_12m00s.png,7,Ekko;Ekko;Senna;Senna;Kayn;Amumu;Qiyana,,UNKNOWN,unknown,bench_user_verified_partial_starup,"Nam: glowing circles are star-up animation; circled unit is Qiyana, exact slot unclear; Ekko/Ekko/Senna/Senna/Kayn/EMPTY/Amumu plus Qiyana"
+vi_cafe_13m00s.png,4,Senna;Senna;Amumu;Kayn,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Senna/Senna/Amumu/Kayn then EMPTY
+vi_cafe_14m00s.png,3,Amumu;Amumu;Kayn,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Amumu/Amumu/Kayn then EMPTY
+vi_cafe_15m00s.png,1,Kayn,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Kayn only then EMPTY; opponent arena
+vi_cafe_16m00s.png,3,Kayn;Swain;Gragas,,UNKNOWN,unknown,bench_user_verified_board_low,Nam corrected Kayn/Swain/Gragas then EMPTY; Muse guessed Braum
+vi_cafe_17m00s.png,0,EMPTY,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_18m00s.png,0,EMPTY,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_19m00s.png,0,EMPTY,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_20m00s.png,1,Yone,,UNKNOWN,unknown,bench_user_verified_board_low,"Nam verified Yone only; blue glow is mouse hover, cursor is triangle"
+vi_cafe_21m00s.png,0,EMPTY,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified bench EMPTY x9
+vi_cafe_22m00s.png,,HIDDEN,,UNKNOWN,end_screen,hidden_no_bench,"End/transition screen, no bench"
+vi_jhin_01m00s.png,6,Viego;Lillia;Kennen;Varus;Kennen;Katarina,,UNKNOWN,planning,bench_user_verified_board_low,"Nam verified; Muse guessed Yone/Neeko/Amumu/Kayn/Amumu/Katarina, only Katarina right; new arena skin, HP bars, tooltip panel right says Viego"
+vi_jhin_02m00s.png,2,Elise;Lillia,,UNKNOWN,planning,bench_user_verified_board_low,"Nam verified Elise first, Lillia last; positions approximate"
+vi_jhin_03m00s.png,5,Yunara;Yunara;Elise;Viego;Lillia,,UNKNOWN,planning,bench_user_verified_board_low,Nam verified pink twins are Yunara; right side Muse guess Elise/Viego/Lillia not separately corrected
+vi_jhin_04m00s.png,3,Lillia;Lillia;Evelynn,,UNKNOWN,combat,bench_user_verified_board_low,Nam corrected Muse Yunara/Yunara guess to Lillia/Lillia/Evelynn
+vi_jhin_05m00s.png,2,Lillia;Lillia,,UNKNOWN,combat,bench_user_verified_board_low,Nam verified Lillia/Lillia right side
+vi_jhin_06m00s.png,,OBSCURED,,UNKNOWN,team_builder,bench_obscured,Team builder panel covers bench; target comp Mel/Jhin/Thresh/Zeri/Miss Fortune/K Sante/Lucian/Bard/Galio
+vi_jhin_07m00s.png,4,Olaf;Yunara;Senna;Lillia,,UNKNOWN,planning,bench_user_verified_board_low,Nam verified big orange unit is Olaf; Senna from tooltip panel
+vi_ranklux_00m30s.png,0,,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified bench empty; extra frame offset 30s
+vi_ranklux_01m00s.png,0,,5,UNKNOWN,combat,bench_user_verified_board_low,Nam verified bench empty
+vi_ranklux_01m30s.png,2,Lux;Annie,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified EMPTY x7/Lux/Annie; extra frame offset 30s
+vi_ranklux_02m00s.png,2,Lux;Annie,5,UNKNOWN,combat,bench_user_verified_board_low,Nam verified bench Lux/Annie
+vi_ranklux_02m30s.png,,OBSCURED,,UNKNOWN,augment_choice,bench_obscured_augment_verified,Nam verified augments Dau Si Tap Su/Hop Mu/Hang Cho Pandora at 3-2; bench obscured
+vi_ranklux_03m00s.png,1,Annie,6,UNKNOWN,combat,bench_user_verified_board_low,Nam verified bench Annie
+vi_ranklux_03m30s.png,2,Annie;Lux,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified EMPTY x7/Annie/Lux; extra frame offset 30s
+vi_ranklux_04m30s.png,4,Neeko;Neeko;Annie;Lux,,UNKNOWN,unknown,bench_user_verified_board_low,Nam verified Neeko/Neeko/EMPTY x5/Annie/Lux; extra frame offset 30s
+vi_ranklux_05m00s.png,4,Neeko;Neeko;Annie;Lux,6,UNKNOWN,combat,bench_user_verified_board_low,Nam corrected bench Neeko/Neeko/Annie/Lux
+vi_ranklux_07m00s.png,4,Neeko;Elise;Annie;Lux,6,UNKNOWN,combat,bench_user_verified_partial_obscured,Nam: tooltip obscures part of bench; visible Neeko/Elise/Annie/Lux
+vi_ranklux_09m00s.png,6,Neeko;Elise;Swain;Malzahar;Annie;Annie,6,UNKNOWN,combat,bench_user_verified_partial_obscured,Nam verified Neeko/Elise/Swain/Malzahar/Annie/EMPTY/Annie; right side obscured by Baron tooltip
+vi_ranklux_11m00s.png,5,Neeko;Elise;Malzahar;Annie;Annie,6,UNKNOWN,combat,bench_user_verified_partial_obscured,Nam verified Neeko/Elise/Malzahar/EMPTY/EMPTY/EMPTY/Annie/Annie; right Annies partly obscured by Gwen tooltip
+vi_ranklux_13m00s.png,7,Annie;Neeko;Nidalee;Karthus;Renata Glasc;Annie;Annie,6,UNKNOWN,combat,bench_user_verified_board_low,Nam verified Annie/Neeko/Nidalee/Karthus/Renata/EMPTY/EMPTY/Annie/Annie
+vi_ranklux_15m00s.png,2,Neeko;Rell,7,UNKNOWN,combat,bench_user_verified_board_low,"Nam verified Neeko/Rell, rest empty"
+vi_ranklux_17m00s.png,1,Rell,8,UNKNOWN,combat,bench_user_verified_board_low,Nam verified U1=Rell
+vi_ranklux_19m00s.png,1,Rell,8,UNKNOWN,combat,bench_user_verified_board_low,Nam verified U1=Rell
+vi_ranklux_21m00s.png,1,Neeko,9,UNKNOWN,combat,bench_user_verified_partial_obscured,Nam verified Neeko then empties; right side obscured by Baron tooltip
+vi_ranklux_23m00s.png,4,Neeko;Shyvana;Rell;Shyvana,9,UNKNOWN,planning,bench_user_verified_partial_obscured,"Nam verified Neeko/Shyvana/Rell/Shyvana; middle obscured by reroll tooltip, right slots empty"
+vi_ranklux_25m00s.png,3,Neeko;Shyvana;Shyvana,9,UNKNOWN,combat,bench_user_verified_board_low,"Nam verified Neeko/Shyvana/Shyvana, rest empty"
+vi_rankmiss_00m30s.png,4,Jinx;Yunara;Vi;Annie,8,UNKNOWN,augment_choice,bench_user_verified_board_obscured,Nam verified bench Jinx/Yunara/Vi/Annie; augment choice 4-1 obscures board; augments: Van Menh Kim Cuong / Thu Hang Toc He / Dau Si Tap Su
+vi_rankmiss_01m00s.png,4,Kayn;Kennen;Elise;Katarina,4,UNKNOWN,combat,bench_user_verified_board_low,"Nam verified Kayn/Kennen/Elise/Katarina, rest empty"
+vi_rankmiss_01m30s.png,6,Neeko;Lucian;Shyvana;Katarina;Briar;EMPTY;EMPTY;EMPTY;Lux,7,UNKNOWN,combat,bench_user_verified_board_partial,"bench verified by Nam; board partial: front row Neeko, back row Lucian, rest not identified in combat"
+vi_rankmiss_02m00s.png,4,Jinx;Annie;Jax;Vi,0,EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY,carousel_or_transition,bench_board_user_verified_positions_unknown,"Nam verified: no board units, big creature center is little legend; bench units left-to-right Jinx/Annie/Jax/Vi, exact bench slots not recorded"
+vi_rankmiss_02m30s.png,3,Jinx;Yunara;Annie,8,UNKNOWN,combat,bench_user_verified_board_low,Nam verified U2=Jinx U3=Yunara Annie correct
+vi_rankmiss_03m00s.png,8,Bard;Lux;Shyvana;Annie;Briar;Nunu & Willump;EMPTY;Galio;K'Sante,10,EMPTY;Shyvana;Vi;Smeech;Jax;Swain;Lillia;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;EMPTY;Jinx;Neeko;Lucian;Mel;EMPTY;EMPTY;EMPTY,planning,bench_board_user_verified,"bench and 28-cell board (4 rows x 7, top row first, left to right) verified by Nam 14/12/2026; bench slot7 empty; board has 10 units at level 9"
+vi_rankmiss_03m30s.png,,,,,hidden,high,no HUD transition frame
+vi_rankmiss_04m00s.png,3,Lucian;Leona;Jax,10,UNKNOWN,combat,bench_user_verified_board_low,Nam verified U4=Lucian U5=Leona Jax correct; bench_count corrected 2->3
+vi_rankmiss_04m30s.png,,,,,hidden,high,no HUD end frame

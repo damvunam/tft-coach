@@ -15,3 +15,5 @@ models/*
 *.mp4
 *.mkv
 *.webm
+!data/golden_frames/labels_board.csv
+!data/golden_frames/labels_bench_slots_exact.csv
