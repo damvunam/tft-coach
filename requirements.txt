@@ -9,3 +9,5 @@ pyarrow
 # Task 4+
 # lightgbm
 # easyocr / paddleocr / pytesseract (chọn 1)
+pillow
+scikit-learn
